@@ -6,7 +6,10 @@ except ImportError:
     import importlib_metadata
 
 root = Path(__file__).parent.parent
-if (root / '.git').is_dir():
+# Local change: asking git for the version runs 5 git commands per import, and every
+# BLACS worker imports this, so starting BLACS without a console flashed dozens of
+# console windows. Use the installed version unless LABSCRIPT_DEVICES_GIT_VERSION=1.
+if (root / '.git').is_dir() and os.getenv("LABSCRIPT_DEVICES_GIT_VERSION") == "1":
     from setuptools_scm import get_version
     __version__ = get_version(
         root,
